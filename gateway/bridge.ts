@@ -2,6 +2,7 @@ import type { Server } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import WebSocket, { WebSocketServer } from "ws";
 import { sessionConfig } from "../lib/ai/sessionConfig";
+import { searchWeb } from "../lib/ai/search";
 import { runTool } from "../lib/ai/tools";
 import { VoiceLevel } from "./voice-level";
 
@@ -37,7 +38,11 @@ export function attachBridge(server: Server, path: string, token: string) {
       "standby" | "connecting" | "listening" | "answering" | "playing" =
       "standby";
     const send = (data: object) => api?.send(JSON.stringify(data));
+    const lifetime = new AbortController();
+    let searched = false;
+    let searches = 0;
     const stop = () => {
+      lifetime.abort();
       clearTimeout(timer);
       clearTimeout(limit);
       api?.terminate();
@@ -52,6 +57,7 @@ export function attachBridge(server: Server, path: string, token: string) {
     };
     function listen() {
       console.log("Listening");
+      searched = false;
       phase = "listening";
       device.send("listen");
       timeout(10000);
@@ -81,7 +87,7 @@ export function attachBridge(server: Server, path: string, token: string) {
           stop();
         });
       api.on("open", () => send({ type: "session.update", session: config }));
-      api.on("message", (raw) => {
+      api.on("message", async (raw) => {
         const event = JSON.parse(raw.toString());
         switch (event.type) {
           case "session.updated":
@@ -117,11 +123,26 @@ export function attachBridge(server: Server, path: string, token: string) {
               (item: { type: string }) => item.type === "function_call",
             );
             for (const call of calls) {
-              const output = runTool(
-                call.name,
-                call.arguments,
-                process.env.BRUNO_TIMEZONE || "UTC",
-              );
+              let output: string;
+              if (call.name === "search_web") {
+                if (searched || searches >= 6) {
+                  output = JSON.stringify({
+                    error: "Search limit reached. Do not retry.",
+                  });
+                } else {
+                  searched = true;
+                  searches++;
+                  device.send("search");
+                  timeout(30000);
+                  output = await searchWeb(call.arguments, lifetime.signal);
+                  if (lifetime.signal.aborted) return;
+                }
+              } else
+                output = runTool(
+                  call.name,
+                  call.arguments,
+                  process.env.BRUNO_TIMEZONE || "UTC",
+                );
               send({
                 type: "conversation.item.create",
                 item: {
@@ -131,7 +152,11 @@ export function attachBridge(server: Server, path: string, token: string) {
                 },
               });
             }
-            if (calls.length) send({ type: "response.create" });
+            if (calls.length)
+              send({
+                type: "response.create",
+                response: { tool_choice: "none" },
+              });
             else {
               console.log("Reply sent");
               phase = "playing";

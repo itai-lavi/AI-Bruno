@@ -43,6 +43,6 @@ Enter the network name and password at the prompts. The script sends both and th
 
 - **Joining Wi-Fi** persists if credentials are wrong or the device cannot reach a 2.4 GHz network. Check the network and re-pair.
 - **Say Hey Bruno** means Wi-Fi is connected. The meter shows local microphone activity. Press **A** to test the gateway independently of wake detection.
-- **Talk now** starts capture immediately. Wait through **Thinking...** and playback before talking again. **A** or **B** ends the call. In standby **B** toggles pause.
+- **Talk now** starts capture immediately. Wait through **Thinking...**, **Searching...** for online lookups, and playback before talking again. **A** or **B** ends the call. In standby **B** toggles pause.
 - **Check cloud** indicates a failed secure connection. Verify the device has internet and time sync, rerun the gateway check and confirm the flashed hostname. For **Call failed**, also check Vercel logs, OpenAI billing and model access.
 - Test on a table first. Playback is loud by default. To reduce it, lower the USB and battery volume values in `soundOn()` in [collar.h](BrunoWake/collar.h), then reflash.

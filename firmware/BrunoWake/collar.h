@@ -24,13 +24,12 @@ static void statusBar(const char *name, uint16_t color) {
   lcd.fillRect(0,180,135,60,TFT_BLACK);
   lcd.setTextSize(1);
   lcd.setTextColor(color,TFT_BLACK);
-  lcd.setCursor(7,187);
+  lcd.setCursor(7,(inCall || paused) ? 187 : 196);
   lcd.print(name);
   lcd.setCursor(7,203);
   lcd.setTextColor(TFT_WHITE,TFT_BLACK);
   if (inCall) lcd.print("A: end");
   else if (paused) lcd.print("B: resume");
-  else lcd.printf("A: talk   Hits %u",hits);
 }
 static void homeBar() {
   if (paused) statusBar("Paused",TFT_ORANGE);
@@ -192,6 +191,8 @@ static int conversation(bool probe) {
       complete=false;
       soundOn();
       speakerAt=millis();
+    } else if (msg=="search" && phase==Waiting) {
+      statusBar("Searching...",TFT_CYAN);
     } else if (msg=="end") {
       complete=true;
       phase=Playing;

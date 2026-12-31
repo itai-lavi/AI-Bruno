@@ -47,3 +47,9 @@ The check expects a 403 for anonymous access and a `ready` message for the devic
 - After gateway code changes, rerun `npm run stage` from the root and deploy again from `.bruno-local/vercel`. Environment changes also require a new deployment. Keeping the production hostname and token avoids reflashing or re-pairing.
 - One device can connect at a time per function instance. Each instance limits starts to four per minute. Each connection has a three-minute ceiling. These limits do not enforce a global spending cap across instances.
 - If the device or token is lost, move the old token file out of the project, generate a fresh token, update Vercel, redeploy and pair again. Remove or protect older deployments that still accept the old token. Revoke exposed API keys at the provider.
+
+## Live lookups
+
+The gateway uses the same OpenAI key for Realtime and the Responses API with [web search](https://developers.openai.com/api/docs/guides/tools-web-search/). The project needs access to both and to the model specified in [search.ts](../lib/ai/search.ts). World clocks and arithmetic run on the gateway. No extra service account is required.
+
+Web lookup incurs additional usage charges. The gateway allows one search request per turn and six per conversation, with a 15-second timeout per request. It sends a model-generated text query with storage disabled, without attaching the family prompt or audio to that search request. Avoid speaking confidential details in questions. Search results can be inaccurate. The assistant cannot see or inspect food, medications or other objects. For urgent situations contact the relevant emergency service directly.

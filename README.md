@@ -4,7 +4,7 @@ Turn a StickS3 into a talking dog. Just Say **Hey Bruno**, ask a question when t
 
 **StickS3** → authenticated WebSocket over TLS → **your Vercel gateway** → **OpenAI Realtime**
 
-Wake detection runs on the device. On activation it buffers your first words while connecting, then sends audio to the gateway. It takes turns listening and speaking. After about ten seconds without speech in listening mode, it disconnects and returns to local wake detection. The assistant can calculate and tell the time. It has no live weather, surf or web search.
+Wake detection runs on the device. On activation it buffers your first words while connecting, then sends audio to the gateway. It takes turns listening and speaking. After about ten seconds without speech in listening mode, it disconnects and returns to local wake detection. The assistant can calculate, check world clocks and search the web for current information such as weather, surf and news. Try “What time is it in Tokyo?” or “What’s the weather in New York City?”
 
 ## Have a different pet?
 
@@ -22,7 +22,7 @@ Then set `BRUNO_NAME` on your gateway and add `--custom` to the device command b
 
 ## Build your own
 
-You'll need an M5Stack StickS3, a USB data cable, password-protected 2.4 GHz Wi-Fi, Node.js 22.14+ (use Node 24 LTS), Python 3, Arduino IDE, a Vercel account, and an [OpenAI API key](https://platform.openai.com/api-keys) with Realtime access and billing. **OpenAI usage costs money**, including accidental activations. Check your hosting limits and set usage alerts.
+You'll need an M5Stack StickS3, a USB data cable, password-protected 2.4 GHz Wi-Fi, Node.js 22.14+ (use Node 24 LTS), Python 3, Arduino IDE, a Vercel account, and an [OpenAI API key](https://platform.openai.com/api-keys) with Realtime access and billing. **OpenAI usage costs money**, including web searches and accidental activations. Check your hosting limits and set usage alerts.
 
 1. Fork this repository, clone your copy and open a terminal in its root. Run these commands once.
 
