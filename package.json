@@ -1,0 +1,25 @@
+{
+  "name": "bruno-sticks3",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.14" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "stage": "node gateway/stage.mjs",
+    "train:setup": "bash training/setup.sh",
+    "record": ".bruno-local/trainer/mww-env/bin/python training/record.py",
+    "train": ".bruno-local/trainer/mww-env/bin/python training/train.py",
+    "device": "node firmware/prepare.mjs",
+    "token": "node gateway/token.mjs",
+    "check": "node gateway/check.mjs"
+  },
+  "dependencies": { "ws": "8.23.4" },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/ws": "8.18.2",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
+  }
+}
